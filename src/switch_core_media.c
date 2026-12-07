@@ -3778,6 +3778,7 @@ static void clear_ice(switch_core_session_t *session, switch_media_type_t type)
 {
 	switch_media_handle_t *smh;
 	switch_rtp_engine_t *engine;
+	switch_rtp_t *rtp_session;
 
 	switch_assert(session);
 
@@ -3786,6 +3787,9 @@ static void clear_ice(switch_core_session_t *session, switch_media_type_t type)
 	}
 
 	engine = &smh->engines[type];
+	rtp_session = engine->rtp_session;
+
+	switch_rtp_ice_lock(rtp_session);
 
 	engine->ice_in.chosen[0] = 0;
 	engine->ice_in.chosen[1] = 0;
@@ -3796,10 +3800,11 @@ static void clear_ice(switch_core_session_t *session, switch_media_type_t type)
 	memset(&engine->ice_in, 0, sizeof(engine->ice_in));
 	engine->remote_rtcp_port = 0;
 
-	if (engine->rtp_session) {
-		switch_rtp_reset(engine->rtp_session);
+	if (rtp_session) {
+		switch_rtp_reset(rtp_session);
 	}
 
+	switch_rtp_ice_unlock(rtp_session);
 }
 
 //?
